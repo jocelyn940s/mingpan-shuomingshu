@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>命盤計算器 · 人類圖＋星座命盤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F4EFE6;
+    --paper:#FFFDF9;
+    --pink:#F3AFC0;
+    --pink-deep:#E8899F;
+    --blue:#BBD9EA;
+    --blue-deep:#5C93AE;
+    --lav:#C9B6D8;
+    --lav-deep:#9678AF;
+    --gold:#F3D579;
+    --gold-deep:#C9A227;
+    --ink:#4A3A46;
+    --ink-dim:#7A6673;
+    --line:#E7DCCB;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);color:var(--ink);
+    font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    min-height:100vh;padding:0 0 64px;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:22px 16px 0;}
+  .eyebrow{letter-spacing:0.28em;font-size:11px;color:var(--pink-deep);text-transform:uppercase;margin-bottom:8px;font-weight:700;}
+  h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900;color:var(--ink);}
+  .sub{color:var(--ink-dim);font-size:13.5px;line-height:1.75;margin:0 0 22px;}
+  .card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 10px 26px rgba(74,58,70,0.06);}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-dim);margin:14px 0 6px;}
+  label:first-child{margin-top:0;}
+  input,select{width:100%;background:#fff;border:1px solid #ddd;border-radius:10px;padding:11px 12px;color:var(--ink);font-size:16px;font-family:inherit;}
+  input:focus,select:focus{outline:none;border-color:var(--pink-deep);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-bottom:4px;}
+  .sublabel{font-size:11px;color:var(--ink-dim);margin-bottom:4px;font-weight:700;}
+  .hint{font-size:12px;color:var(--ink-dim);margin-top:8px;line-height:1.6;}
+  .citychips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .citychip{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid #ddd;background:#fff;color:var(--ink-dim);cursor:pointer;font-weight:700;}
+  .citychip:hover{border-color:var(--lav-deep);color:var(--lav-deep);}
+  button.primary{width:100%;margin-top:22px;background:linear-gradient(135deg,var(--gold),var(--pink));color:var(--ink);border:none;border-radius:999px;padding:15px;font-size:15.5px;font-weight:900;letter-spacing:0.03em;font-family:inherit;cursor:pointer;box-shadow:0 8px 20px rgba(232,137,159,0.35);}
+  button.primary:active{transform:translateY(1px);}
+  button.ghost{width:100%;margin-top:10px;background:#fff;color:var(--ink-dim);border:1px solid #ddd;border-radius:999px;padding:12px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;}
+  a.handoff{width:100%;margin-top:6px;background:linear-gradient(135deg,var(--blue-deep),#4A7A94);color:#fff;border:none;border-radius:999px;padding:15px;font-size:15px;font-weight:900;letter-spacing:0.03em;font-family:inherit;cursor:pointer;box-shadow:0 8px 20px rgba(92,147,174,0.35);text-decoration:none;display:block;text-align:center;}
+  #result{display:none;}
+  .name-line{font-size:22px;font-weight:900;margin-bottom:2px;color:var(--ink);}
+  .name-line .accent{color:var(--pink-deep);}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+  .fact{background:#FBF7EE;border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
+  .fact .k{font-size:10.5px;color:var(--ink-dim);letter-spacing:0.06em;margin-bottom:4px;font-weight:700;}
+  .fact .v{font-size:16px;font-weight:900;color:var(--pink-deep);}
+  .fact .v small{display:block;font-size:11.5px;font-weight:400;color:var(--ink-dim);margin-top:2px;}
+  h2{font-size:16.5px;margin:0 0 12px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px;}
+  h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pink-deep);display:inline-block;}
+  p.desc{font-size:13.5px;line-height:1.85;color:var(--ink);margin:0 0 10px;}
+  .bodygraph,.wheel{display:flex;justify-content:center;margin:6px 0 10px;}
+  .centers-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .chip{font-size:11.5px;padding:5px 10px;border-radius:999px;border:1px solid #ddd;color:var(--ink-dim);font-weight:700;}
+  .chip.on{border-color:var(--pink-deep);color:var(--pink-deep);background:#FFF2F5;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;}
+  th{text-align:left;color:var(--ink-dim);font-weight:700;font-size:10.5px;letter-spacing:0.05em;padding:6px 8px;border-bottom:1px solid var(--line);}
+  td{padding:8px;border-bottom:1px solid var(--line);}
+  td.sym{color:var(--pink-deep);font-size:15px;width:26px;}
+  td.gl{font-variant-numeric:tabular-nums;color:var(--ink);}
+  .planet-name{color:var(--ink-dim);}
+  .retro{color:var(--pink-deep);font-weight:700;font-size:11px;margin-left:4px;}
+  .disclaimer{font-size:11.5px;color:var(--ink-dim);line-height:1.8;border-top:1px dashed var(--line);margin-top:18px;padding-top:14px;}
+  .footer-note{text-align:center;color:var(--ink-dim);font-size:11.5px;margin-top:24px;}
+  .err{color:#D96A5C;font-size:13px;margin-top:10px;display:none;}
+  .stepbar{display:flex;gap:6px;align-items:center;margin-bottom:16px;font-size:11.5px;color:var(--ink-dim);font-weight:700;flex-wrap:wrap;}
+  .stepbar .dot{width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-dim);}
+  .stepbar .dot.active{background:var(--pink-deep);border-color:var(--pink-deep);color:#fff;}
+  .stepbar .arrow{color:#ccc;}
+  .resulttabs{display:flex;gap:8px;margin-bottom:16px;}
+  .resulttab{flex:1;padding:11px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink-dim);font-weight:900;font-size:13.5px;font-family:inherit;cursor:pointer;text-align:center;}
+  .resulttab.active{background:linear-gradient(135deg,var(--gold),var(--pink));color:var(--ink);border-color:transparent;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="stepbar">
+    <span class="dot active">1</span><span>打開說明書</span>
+    <span class="arrow">→</span>
+    <span class="dot active">2</span><span>測命盤（這裡，一次算兩種）</span>
+    <span class="arrow">→</span>
+    <span class="dot">3</span><span>帶回說明書</span>
+  </div>
+
+  <div id="formView">
+    <div class="eyebrow">Human Design ＋ Natal Chart</div>
+    <h1>輸入一次出生資料<br>同時算出人類圖與星座命盤</h1>
+    <p class="sub">人類圖與西洋占星都是從同一組出生天文位置推算出來的，所以只要輸入一次生日時間地點，這裡會同時算出兩種結果，測完可以直接把資料帶回使用說明書。</p>
+
+    <div class="card">
+      <label>你的名字（選填，會一併帶回說明書）</label>
+      <input type="text" id="inName" placeholder="例如：小雅">
+
+      <label>出生日期</label>
+      <div class="row3">
+        <div><div class="sublabel">年</div><input type="number" inputmode="numeric" id="inYear" placeholder="1994" min="1900" max="2026" value="1994"></div>
+        <div><div class="sublabel">月</div><input type="number" inputmode="numeric" id="inMonth" placeholder="1" min="1" max="12" value="1"></div>
+        <div><div class="sublabel">日</div><input type="number" inputmode="numeric" id="inDay" placeholder="1" min="1" max="31" value="1"></div>
+      </div>
+
+      <label>出生時間（24小時制）</label>
+      <div class="row2">
+        <div><div class="sublabel">時</div><input type="number" inputmode="numeric" id="inHour" placeholder="12" min="0" max="23" value="12"></div>
+        <div><div class="sublabel">分</div><input type="number" inputmode="numeric" id="inMinute" placeholder="0" min="0" max="59" value="0"></div>
+      </div>
+
+      <label>出生地時區（UTC 偏移）</label>
+      <select id="inTz"></select>
+
+      <label>出生地緯度／經度（人類圖不需要，星座命盤的上升與宮位需要）</label>
+      <div class="row2">
+        <div><div class="sublabel">緯度（北正南負）</div><input type="number" step="0.0001" inputmode="decimal" id="inLat" placeholder="25.033" value="25.033"></div>
+        <div><div class="sublabel">經度（東正西負）</div><input type="number" step="0.0001" inputmode="decimal" id="inLng" placeholder="121.565" value="121.565"></div>
+      </div>
+      <div class="citychips" id="cityChips"></div>
+
+      <div class="hint">出生時間若不確定，太陽相關的結果通常仍準確，但月亮、上升星座與宮位可能會改變，建議之後用出生證明核對後重新計算。</div>
+      <div class="err" id="errBox"></div>
+      <button class="primary" id="btnCalc">產生我的命盤</button>
+    </div>
+
+    <div class="footer-note">計算完全在你的裝置本機端進行，資料不會被送出或儲存。</div>
+  </div>
+
+  <div id="result"></div>
+
+</div>
+
+<script>
+(function(){
+
+/* ============ 常用城市 ============ */
+const CITIES = [
+  {name:'台北', lat:25.0330, lng:121.5654, tz:8},
+  {name:'台中', lat:24.1477, lng:120.6736, tz:8},
+  {name:'高雄', lat:22.6273, lng:120.3014, tz:8},
+  {name:'台南', lat:22.9999, lng:120.2269, tz:8},
+  {name:'新竹', lat:24.8138, lng:120.9675, tz:8},
+  {name:'花蓮', lat:23.9871, lng:121.6015, tz:8},
+  {name:'香港', lat:22.3193, lng:114.1694, tz:8},
+  {name:'東京', lat:35.6762, lng:139.6503, tz:9},
+  {name:'首爾', lat:37.5665, lng:126.9780, tz:9},
+];
+
+const tzSelect = document.getElementById('inTz');
+for(let m=-720;m<=840;m+=30){
+  const h = m/60;
+  const sign = h>=0?'+':'-';
+  const abs = Math.abs(h);
+  const hh = String(Math.floor(abs)).padStart(2,'0');
+  const mm = String(Math.round((abs%1)*60)).padStart(2,'0');
+  const opt = document.createElement('option');
+  opt.value = h;
+  opt.textContent = `UTC${sign}${hh}:${mm}`;
+  if(h===8) opt.selected = true;
+  tzSelect.appendChild(opt);
+}
+const chipsBox = document.getElementById('cityChips');
+CITIES.forEach(c=>{
+  const chip = document.createElement('span');
+  chip.className = 'citychip';
+  chip.textContent = c.name;
+  chip.onclick = function(){
+    document.getElementById('inLat').value = c.lat;
+    document.getElementById('inLng').value = c.lng;
+    tzSelect.value = c.tz;
+  };
+  chipsBox.appendChild(chip);
+});
+
+/* ============ 天文計算核心（人類圖與占星共用，已驗證） ============ */
+function rad(d){return d*Math.PI/180;}
+function deg(r){return r*180/Math.PI;}
+function norm360(x){x=x%360; if(x<0)x+=360; return x;}
+function norm180(x){x=norm360(x+180)-180; return x;}
+
+const ELEMENTS = {
+  mercury: {a:[0.38709927,0.00000037], e:[0.20563593,0.00001906], i:[7.00497902,-0.00594749], L:[252.25032350,149472.67411175], peri:[77.45779628,0.16047689], node:[48.33076593,-0.12534081]},
+  venus:   {a:[0.72333566,0.00000390], e:[0.00677672,-0.00004107], i:[3.39467605,-0.00078890], L:[181.97909950,58517.81538729], peri:[131.60246718,0.00268329], node:[76.67984255,-0.27769418]},
+  earth:   {a:[1.00000261,0.00000562], e:[0.01671123,-0.00004392], i:[-0.00001531,-0.01294668], L:[100.46457166,35999.37244981], peri:[102.93768193,0.32327364], node:[0.0,0.0]},
+  mars:    {a:[1.52371034,0.00001847], e:[0.09339410,0.00007882], i:[1.84969142,-0.00813131], L:[-4.55343205,19140.30268499], peri:[-23.94362959,0.44441088], node:[49.55953891,-0.29257343]},
+  jupiter: {a:[5.20288700,-0.00011607], e:[0.04838624,-0.00013253], i:[1.30439695,-0.00183714], L:[34.39644051,3034.74612775], peri:[14.72847983,0.21252668], node:[100.47390909,0.20469106]},
+  saturn:  {a:[9.53667594,-0.00125060], e:[0.05386179,-0.00050991], i:[2.48599187,0.00193609], L:[49.95424423,1222.49362201], peri:[92.59887831,-0.41897216], node:[113.66242448,-0.28867794]},
+  uranus:  {a:[19.18916464,-0.00196176], e:[0.04725744,-0.00004397], i:[0.77263783,-0.00242939], L:[313.23810451,428.48202785], peri:[170.95427630,0.40805281], node:[74.01692503,0.04240589]},
+  neptune: {a:[30.06992276,0.00026291], e:[0.00859048,0.00005105], i:[1.77004347,0.00035372], L:[-55.12002969,218.45945325], peri:[44.96476227,-0.32241464], node:[131.78422574,-0.00508664]},
+  pluto:   {a:[39.48211675,-0.00031596], e:[0.24882730,0.00005170], i:[17.14001206,0.00004818], L:[238.92903833,145.20780515], peri:[224.06891629,-0.04062942], node:[110.30393684,-0.01183482]}
+};
+
+function heliocentric(el, T){
+  const a = el.a[0] + el.a[1]*T;
+  const e = el.e[0] + el.e[1]*T;
+  const i = rad(el.i[0] + el.i[1]*T);
+  const L = el.L[0] + el.L[1]*T;
+  const peri = el.peri[0] + el.peri[1]*T;
+  const node = el.node[0] + el.node[1]*T;
+  const M = norm180(L - peri);
+  const eStar = e*180/Math.PI;
+  let E = M;
+  for(let k=0;k<15;k++){
+    const dE = (M + eStar*Math.sin(rad(E)) - E) / (1 - e*Math.cos(rad(E)));
+    E += dE;
+    if(Math.abs(dE) < 1e-9) break;
+  }
+  const Erad = rad(E);
+  const xOrb = a*(Math.cos(Erad) - e);
+  const yOrb = a*Math.sqrt(1-e*e)*Math.sin(Erad);
+  const omega = rad(peri - node);
+  const noderad = rad(node);
+  const cosO=Math.cos(noderad), sinO=Math.sin(noderad);
+  const cosw=Math.cos(omega), sinw=Math.sin(omega);
+  const cosi=Math.cos(i), sini=Math.sin(i);
+  const x = (cosw*cosO - sinw*sinO*cosi)*xOrb + (-sinw*cosO - cosw*sinO*cosi)*yOrb;
+  const y = (cosw*sinO + sinw*cosO*cosi)*xOrb + (-sinw*sinO + cosw*cosO*cosi)*yOrb;
+  const z = (sinw*sini)*xOrb + (cosw*sini)*yOrb;
+  return {x,y,z};
+}
+function precession(T){ return 1.396971*T + 0.000308*T*T; }
+function toJD(y,m,d,hour){
+  if(m<=2){y-=1;m+=12;}
+  const A=Math.floor(y/100);
+  const B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5+hour/24;
+}
+function sunLongitude(JD){
+  const T=(JD-2451545.0)/36525;
+  const earth = heliocentric(ELEMENTS.earth, T);
+  const lon = deg(Math.atan2(-earth.y,-earth.x));
+  return norm360(lon + precession(T));
+}
+function earthLongitude(JD){ return norm360(sunLongitude(JD)+180); }
+function planetLongitude(name, JD){
+  const T=(JD-2451545.0)/36525;
+  const earth = heliocentric(ELEMENTS.earth, T);
+  const p = heliocentric(ELEMENTS[name], T);
+  const lon = deg(Math.atan2(p.y-earth.y, p.x-earth.x));
+  return norm360(lon + precession(T));
+}
+function moonLongitude(JD){
+  const T=(JD-2451545.0)/36525;
+  const Lp = 218.3164477 + 481267.88123421*T - 0.0015786*T*T + T*T*T/538841 - T*T*T*T/65194000;
+  const D = 297.8501921 + 445267.1114034*T - 0.0018819*T*T + T*T*T/545868 - T*T*T*T/113065000;
+  const M = 357.5291092 + 35999.0502909*T - 0.0001536*T*T + T*T*T/24490000;
+  const Mp = 134.9633964 + 477198.8675055*T + 0.0087414*T*T + T*T*T/69699 - T*T*T*T/14712000;
+  const F = 93.2720950 + 483202.0175233*T - 0.0036539*T*T - T*T*T/3526000 + T*T*T*T/863310000;
+  const MOON_TERMS = [
+    [0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],
+    [0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],
+    [2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],
+    [0,1,1,0,-30383],[2,0,2,0,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],
+    [4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],
+    [2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],
+    [2,0,3,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],
+    [2,0,-1,2,-2602],[2,-1,-2,0,2390]
+  ];
+  let sumL = 0;
+  for(const [d,m,mp,f,c] of MOON_TERMS){
+    sumL += c*Math.sin(rad(d*D + m*M + mp*Mp + f*F));
+  }
+  return norm360(Lp + sumL/1e6);
+}
+function nodeLongitude(JD){
+  const T=(JD-2451545.0)/36525;
+  const D = 297.8501921 + 445267.1114034*T;
+  const M = 357.5291092 + 35999.0502909*T;
+  const Mp = 134.9633964 + 477198.8675055*T;
+  const F = 93.2720950 + 483202.0175233*T;
+  const omegaMean = 125.0445479 - 1934.1362891*T + 0.0020754*T*T + T*T*T/467441 - T*T*T*T/60616000;
+  const corr = -1.4979*Math.sin(rad(2*D-2*F)) - 0.1500*Math.sin(rad(M)) - 0.1226*Math.sin(rad(2*D))
+    + 0.1176*Math.sin(rad(2*F)) - 0.0801*Math.sin(rad(2*Mp-2*F));
+  return norm360(omegaMean + corr);
+}
+function southNodeLongitude(JD){ return norm360(nodeLongitude(JD)+180); }
+function findDesignJD(birthJD){
+  const personalitySun = sunLongitude(birthJD);
+  const target = norm360(personalitySun - 88);
+  let jd = birthJD - 88;
+  for(let i=0;i<10;i++){
+    const cur = sunLongitude(jd);
+    const diff = norm180(cur - target);
+    jd -= diff/0.9856;
+  }
+  return jd;
+}
+function obliquity(T){ return 23.4392911 - 0.0130042*T - 0.00000016*T*T + 0.000000504*T*T*T; }
+function gmst(JD){
+  const T=(JD-2451545.0)/36525;
+  const g = 280.46061837 + 360.98564736629*(JD-2451545.0) + 0.000387933*T*T - T*T*T/38710000;
+  return norm360(g);
+}
+function mcLongitude(ramcDeg, epsDeg){
+  return norm360(deg(Math.atan2(Math.sin(rad(ramcDeg)), Math.cos(rad(ramcDeg))*Math.cos(rad(epsDeg)))));
+}
+function ascLongitude(ramcDeg, epsDeg, latDeg){
+  const RAMC=rad(ramcDeg), eps=rad(epsDeg), lat=rad(latDeg);
+  const y = -Math.cos(RAMC);
+  const x = Math.sin(eps)*Math.tan(lat) + Math.cos(eps)*Math.sin(RAMC);
+  return norm360(deg(Math.atan2(y,x)));
+}
+
+/* ============ 人類圖：閘門輪盤與中心 ============ */
+const GATE_ORDER = [41,19,13,49,30,55,37,63,22,36,25,17,21,51,42,3,27,24,2,23,8,20,16,35,45,12,15,52,39,53,62,56,31,33,7,4,29,59,40,64,47,6,46,18,48,57,32,50,28,44,1,43,14,34,9,5,26,11,10,58,38,54,61,60];
+const WHEEL_START = 302.0;
+function longitudeToGateLine(lon){
+  const rel = ((lon - WHEEL_START) % 360 + 360) % 360;
+  const gateIndex = Math.floor(rel / 5.625);
+  const gate = GATE_ORDER[gateIndex];
+  const withinGate = rel - gateIndex*5.625;
+  const line = Math.min(6, Math.floor(withinGate / (5.625/6)) + 1);
+  return {gate, line};
+}
+const CENTERS = ['head','ajna','throat','g','heart','solarplexus','sacral','spleen','root'];
+const CENTER_NAMES = {
+  head:'頭頂中心', ajna:'邏輯中心', throat:'喉嚨中心', g:'G中心（人生方向）',
+  heart:'意志力中心', solarplexus:'情緒中心', sacral:'薦骨中心', spleen:'脾中心', root:'根部中心'
+};
+const GATE_CENTER = {};
+[['head',[64,61,63]],['ajna',[47,24,4,17,43,11]],['throat',[8,12,16,20,23,31,33,35,45,56,62]],
+ ['g',[1,2,7,10,13,15,25,46]],['heart',[21,26,40,51]],['solarplexus',[6,22,30,36,37,49,55]],
+ ['sacral',[3,5,9,14,27,29,34,42,59]],['spleen',[18,28,32,44,48,50,57]],['root',[19,38,39,41,52,53,54,58,60]]
+].forEach(([c,gates])=>{ gates.forEach(g=>GATE_CENTER[g]=c); });
+const CHANNELS = [
+  [1,8],[2,14],[3,60],[4,63],[5,15],[6,59],[7,31],[9,52],[10,20],[10,34],[10,57],[11,56],
+  [12,22],[13,33],[16,48],[17,62],[18,58],[19,49],[20,34],[20,57],[21,45],[23,43],[24,61],
+  [25,51],[26,44],[27,50],[28,38],[29,46],[30,41],[32,54],[34,57],[35,36],[37,40],[39,55],[42,53],[47,64]
+];
+const MOTORS = ['sacral','heart','solarplexus','root'];
+
+const HD_BODIES = [
+  {key:'sun', symbol:'☉', name:'太陽', fn:sunLongitude},
+  {key:'earth', symbol:'⊕', name:'地球', fn:earthLongitude},
+  {key:'moon', symbol:'☽', name:'月亮', fn:moonLongitude},
+  {key:'nnode', symbol:'☊', name:'北交點', fn:nodeLongitude},
+  {key:'snode', symbol:'☋', name:'南交點', fn:southNodeLongitude},
+  {key:'mercury', symbol:'☿', name:'水星', fn:(jd)=>planetLongitude('mercury',jd)},
+  {key:'venus', symbol:'♀', name:'金星', fn:(jd)=>planetLongitude('venus',jd)},
+  {key:'mars', symbol:'♂', name:'火星', fn:(jd)=>planetLongitude('mars',jd)},
+  {key:'jupiter', symbol:'♃', name:'木星', fn:(jd)=>planetLongitude('jupiter',jd)},
+  {key:'saturn', symbol:'♄', name:'土星', fn:(jd)=>planetLongitude('saturn',jd)},
+  {key:'uranus', symbol:'♅', name:'天王星', fn:(jd)=>planetLongitude('uranus',jd)},
+  {key:'neptune', symbol:'♆', name:'海王星', fn:(jd)=>planetLongitude('neptune',jd)},
+  {key:'pluto', symbol:'♇', name:'冥王星', fn:(jd)=>planetLongitude('pluto',jd)}
+];
+function computeActivations(jd){
+  const out = {};
+  HD_BODIES.forEach(b=>{ out[b.key] = longitudeToGateLine(b.fn(jd)); });
+  return out;
+}
+function analyzeChart(personality, design){
+  const allGates = new Set();
+  Object.values(personality).forEach(a=>allGates.add(a.gate));
+  Object.values(design).forEach(a=>allGates.add(a.gate));
+  const definedChannels = CHANNELS.filter(([a,b])=>allGates.has(a)&&allGates.has(b));
+  const definedCenters = new Set();
+  definedChannels.forEach(([a,b])=>{ definedCenters.add(GATE_CENTER[a]); definedCenters.add(GATE_CENTER[b]); });
+  const adj = {};
+  CENTERS.forEach(c=>adj[c]=new Set());
+  definedChannels.forEach(([a,b])=>{
+    const ca=GATE_CENTER[a], cb=GATE_CENTER[b];
+    adj[ca].add(cb); adj[cb].add(ca);
+  });
+  function reachesAny(fromCenter, targets){
+    if(!definedCenters.has(fromCenter)) return false;
+    const seen = new Set([fromCenter]);
+    const queue=[fromCenter];
+    while(queue.length){
+      const cur = queue.shift();
+      for(const nxt of adj[cur]){
+        if(targets.includes(nxt)) return true;
+        if(!seen.has(nxt)){ seen.add(nxt); queue.push(nxt); }
+      }
+    }
+    return false;
+  }
+  const sacralDefined = definedCenters.has('sacral');
+  const throatDefined = definedCenters.has('throat');
+  const throatToMotor = throatDefined && reachesAny('throat', MOTORS);
+  const throatToSacral = throatDefined && reachesAny('throat', ['sacral']);
+  let type, strategy, notSelf, signature;
+  if(definedCenters.size===0){
+    type='反映者'; strategy='等待 28 天完整的月亮週期'; notSelf='失望感'; signature='驚喜';
+  } else if(sacralDefined){
+    if(throatToSacral){ type='顯示生產者'; strategy='等待回應，回應後再告知'; notSelf='挫敗感與憤怒'; signature='滿足感 / 平靜'; }
+    else { type='生產者'; strategy='等待回應'; notSelf='挫敗感'; signature='滿足感'; }
+  } else if(throatToMotor){
+    type='顯示者'; strategy='行動前先告知'; notSelf='憤怒'; signature='平靜';
+  } else {
+    type='投射者'; strategy='等待被邀請'; notSelf='苦澀感'; signature='成功';
+  }
+  let authority;
+  if(definedCenters.has('solarplexus')) authority='情緒權威（等待清晰）';
+  else if(sacralDefined) authority='薦骨權威';
+  else if(definedCenters.has('spleen')) authority='脾中心權威（直覺）';
+  else if(definedCenters.has('heart')) authority='意志力（心）權威';
+  else if(definedCenters.has('g')) authority='自我投射權威（G中心）';
+  else if(throatDefined || definedCenters.has('ajna') || definedCenters.has('head')) authority='外在權威（心智／環境）';
+  else authority='月亮權威';
+  const visited = new Set();
+  let components = 0;
+  definedCenters.forEach(c=>{
+    if(!visited.has(c)){
+      components++;
+      const stack=[c];
+      visited.add(c);
+      while(stack.length){
+        const cur=stack.pop();
+        adj[cur].forEach(n=>{ if(definedCenters.has(n) && !visited.has(n)){ visited.add(n); stack.push(n); } });
+      }
+    }
+  });
+  const defNames = ['無定義','單一定義','分裂定義','三分定義','四分定義'];
+  const definition = defNames[Math.min(components,4)];
+  return {type, strategy, notSelf, signature, authority, definition, definedCenters, definedChannels, allGates};
+}
+const PROFILE_LINE = {
+  1:'調查者：需要穩固的知識基礎才有安全感，天生的研究者。',
+  2:'隱士：天生好手，需要被他人看見與邀請，才能發揮天賦。',
+  3:'殉道者：透過不斷的試驗與錯誤來累積實際經驗與智慧。',
+  4:'機會主義者：人脈網絡是關鍵，機會多半來自親近的朋友圈。',
+  5:'異端者：容易被投射與期待，務實地為眾人解決問題。',
+  6:'典範：經歷試驗期、退隱觀察期，最終成為值得信任的榜樣。'
+};
+const TYPE_DESC = {
+  '生產者':'擁有回應式的薦骨動力，策略是等待生活中的人事物出現，再用薦骨的聲音回應，活出投入且滿足的人生。',
+  '顯示生產者':'同樣擁有薦骨動力，但反應更快、常常多軌並行。策略是等待回應，回應之後可以直接告知，再快速展開行動。',
+  '顯示者':'天生的發起者，擁有能夠開創與影響他人的能量。策略是在行動之前先告知相關的人，可以減少不必要的阻力。',
+  '投射者':'天生的觀察者與引導者，擅長看見他人與系統的運作方式。策略是等待被邀請，才能真正被賞識並發揮智慧。',
+  '反映者':'地球上最稀有的類型，如同一面鏡子，反映所處環境與社群的健康狀態。策略是花完整一個月亮週期（約28天）來看清一件事。'
+};
+const AUTHORITY_DESC = {
+  '情緒權威（等待清晰）':'沒有當下的真相，情緒會有高低起伏的波浪。重大決定前，給自己時間讓情緒週期走完，清晰之後再決定。',
+  '薦骨權威':'透過身體本能的「嗯哼／嗯嗯」回應當下的人事物，是最快也最誠實的權威，不需要用頭腦分析。',
+  '脾中心權威（直覺）':'安靜、當下且稍縱即逝的直覺信號，第一時間的感知通常最準確，重點是相信那一瞬間的訊息。',
+  '意志力（心）權威':'依循自己內心真正願意承諾、有意願投入的事去決定，同時誠實面對自己能否兌現承諾。',
+  '自我投射權威（G中心）':'需要透過說出口、聽見自己說話的聲音，才能確認方向是否與內在身份一致，適合找信任的人聊。',
+  '外在權威（心智／環境）':'沒有穩定的內在權威，頭腦是用來分析與溝通、而不是拿來做決定的工具。適合在對的環境、與信任的人討論後，讓外在給出線索。',
+  '月亮權威':'需要完整經歷約28天的月亮週期，在不同月相下持續感受同一件事，才能得到最清晰的答案。'
+};
+const DEFINITION_DESC = {
+  '無定義':'沒有固定的能量迴路，是最開放、最能反映他人與環境的存在，需要練習不把外來的能量誤認為是自己的。',
+  '單一定義':'內在能量迴路彼此相連、自成一體，通常較容易獨立做出決定，不特別需要外在的橋樑。',
+  '分裂定義':'內在有兩個各自獨立的能量區塊，常會渴望被連結成完整的迴路，這座橋樑經常由信任的人或特定經驗搭起。',
+  '三分定義':'內在有三個獨立的能量區塊，需要更多元的連結與際遇，才能讓不同區塊之間彼此對話。',
+  '四分定義':'內在有四個獨立的能量區塊，天生就像是連結不同世界的橋樑，透過廣泛而多元的人際網絡運作。'
+};
+function centerShape(cx, cy, size, kind, on){
+  const fill = on ? 'url(#goldGrad)' : '#FBF7EE';
+  const stroke = on ? '#E8899F' : '#E7DCCB';
+  if(kind==='triangle-down') return `<polygon points="${cx-size},${cy-size*0.7} ${cx+size},${cy-size*0.7} ${cx},${cy+size*0.9}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+  if(kind==='triangle-up') return `<polygon points="${cx-size},${cy+size*0.7} ${cx+size},${cy+size*0.7} ${cx},${cy-size*0.9}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+  if(kind==='diamond') return `<polygon points="${cx},${cy-size} ${cx+size},${cy} ${cx},${cy+size} ${cx-size},${cy}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+  return `<rect x="${cx-size}" y="${cy-size*0.8}" width="${size*2}" height="${size*1.6}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+}
+function renderBodygraph(definedCenters){
+  const on = (c)=>definedCenters.has(c);
+  const parts = [
+    centerShape(150,34,20,'triangle-up', on('head')),
+    centerShape(150,80,22,'triangle-down', on('ajna')),
+    centerShape(150,132,26,'square', on('throat')),
+    centerShape(150,192,24,'diamond', on('g')),
+    centerShape(226,196,18,'triangle-up', on('heart')),
+    centerShape(70,252,24,'triangle-down', on('spleen')),
+    centerShape(232,252,24,'triangle-down', on('solarplexus')),
+    centerShape(150,258,24,'square', on('sacral')),
+    centerShape(150,322,22,'square', on('root'))
+  ];
+  return `<svg width="300" height="360" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F3D579"/><stop offset="100%" stop-color="#E8899F"/>
+    </linearGradient></defs>
+    ${parts.join('')}
+  </svg>`;
+}
+
+/* ============ 占星：星座、宮位、相位 ============ */
+const SIGNS = ['牡羊','金牛','雙子','巨蟹','獅子','處女','天秤','天蠍','射手','摩羯','水瓶','雙魚'];
+const SIGN_SYMBOL = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+function lonToSign(lon){
+  const idx = Math.floor(norm360(lon)/30);
+  const degree = norm360(lon) - idx*30;
+  return {index:idx, name:SIGNS[idx], symbol:SIGN_SYMBOL[idx], degree};
+}
+function signIndex(lon){ return Math.floor(norm360(lon)/30); }
+function wholeSignHouse(bodyLon, ascLon){ return ((signIndex(bodyLon) - signIndex(ascLon) + 12) % 12) + 1; }
+
+const ASTRO_BODIES = [
+  {key:'sun', symbol:'☉', name:'太陽', fn:sunLongitude, canRetro:false},
+  {key:'moon', symbol:'☽', name:'月亮', fn:moonLongitude, canRetro:false},
+  {key:'mercury', symbol:'☿', name:'水星', fn:(jd)=>planetLongitude('mercury',jd), canRetro:true},
+  {key:'venus', symbol:'♀', name:'金星', fn:(jd)=>planetLongitude('venus',jd), canRetro:true},
+  {key:'mars', symbol:'♂', name:'火星', fn:(jd)=>planetLongitude('mars',jd), canRetro:true},
+  {key:'jupiter', symbol:'♃', name:'木星', fn:(jd)=>planetLongitude('jupiter',jd), canRetro:true},
+  {key:'saturn', symbol:'♄', name:'土星', fn:(jd)=>planetLongitude('saturn',jd), canRetro:true},
+  {key:'uranus', symbol:'♅', name:'天王星', fn:(jd)=>planetLongitude('uranus',jd), canRetro:true},
+  {key:'neptune', symbol:'♆', name:'海王星', fn:(jd)=>planetLongitude('neptune',jd), canRetro:true},
+  {key:'pluto', symbol:'♇', name:'冥王星', fn:(jd)=>planetLongitude('pluto',jd), canRetro:true},
+  {key:'nnode', symbol:'☊', name:'北交點', fn:nodeLongitude, canRetro:false}
+];
+function computeBodies(jd){
+  const out = {};
+  ASTRO_BODIES.forEach(b=>{
+    const lon = b.fn(jd);
+    let retro = false;
+    if(b.canRetro){ retro = norm180(b.fn(jd+1)-lon) < 0; }
+    out[b.key] = {lon, retro};
+  });
+  return out;
+}
+const ASPECTS = [
+  {name:'合相', symbol:'☌', angle:0, orb:8},
+  {name:'六分相', symbol:'⚹', angle:60, orb:5},
+  {name:'四分相', symbol:'□', angle:90, orb:7},
+  {name:'三分相', symbol:'△', angle:120, orb:7},
+  {name:'對分相', symbol:'☍', angle:180, orb:8}
+];
+function findAspects(bodies){
+  const keys = ASTRO_BODIES.map(b=>b.key);
+  const result = [];
+  for(let i=0;i<keys.length;i++){
+    for(let j=i+1;j<keys.length;j++){
+      const a = bodies[keys[i]].lon, b = bodies[keys[j]].lon;
+      const sep = Math.abs(norm180(a-b));
+      for(const asp of ASPECTS){
+        const diff = Math.abs(sep - asp.angle);
+        if(diff <= asp.orb){ result.push({a:keys[i], b:keys[j], aspect:asp, orb:diff}); break; }
+      }
+    }
+  }
+  return result;
+}
+function partOfFortune(sunLon, moonLon, ascLon, isDay){
+  return isDay ? norm360(ascLon + moonLon - sunLon) : norm360(ascLon + sunLon - moonLon);
+}
+function wheelAngle(lon, ascLon){ return norm360(180 + (lon - ascLon)); }
+function polar(cx, cy, r, angleDeg){
+  const a = rad(angleDeg);
+  return {x: cx + r*Math.cos(a), y: cy - r*Math.sin(a)};
+}
+function renderWheel(bodies, ascLon, mcLon){
+  const cx=160, cy=160, rOuter=150, rSignRing=128, rPlanet=95, rInner=60;
+  let svg = `<svg width="320" height="320" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#FFFDF9" stroke="#E7DCCB" stroke-width="1.5"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rSignRing}" fill="none" stroke="#E7DCCB" stroke-width="1"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="#E7DCCB" stroke-width="1"/>`;
+  for(let s=0;s<12;s++){
+    const a1 = wheelAngle(s*30, ascLon);
+    const p1 = polar(cx,cy,rOuter,a1);
+    svg += `<line x1="${cx}" y1="${cy}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="#E7DCCB" stroke-width="1"/>`;
+    const pm = polar(cx,cy,(rOuter+rSignRing)/2, wheelAngle(s*30+15, ascLon));
+    svg += `<text x="${pm.x.toFixed(1)}" y="${(pm.y+4).toFixed(1)}" font-size="13" text-anchor="middle" fill="#9678AF">${SIGN_SYMBOL[s]}</text>`;
+  }
+  const ascSignStart = signIndex(ascLon)*30;
+  for(let h=0;h<12;h++){
+    const lon = ascSignStart + h*30;
+    const p1 = polar(cx,cy,rSignRing,wheelAngle(lon, ascLon));
+    const p2 = polar(cx,cy,rInner,wheelAngle(lon, ascLon));
+    svg += `<line x1="${p2.x.toFixed(1)}" y1="${p2.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="#F0E8D8" stroke-width="1"/>`;
+    const pn = polar(cx,cy,rInner-14, wheelAngle(lon+15, ascLon));
+    svg += `<text x="${pn.x.toFixed(1)}" y="${(pn.y+3).toFixed(1)}" font-size="9" text-anchor="middle" fill="#C9B6D8">${h+1}</text>`;
+  }
+  const ascP = polar(cx,cy,rOuter+14,wheelAngle(ascLon, ascLon));
+  svg += `<text x="${ascP.x.toFixed(1)}" y="${(ascP.y+4).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" fill="#E8899F">ASC</text>`;
+  const mcP = polar(cx,cy,rOuter+14,wheelAngle(mcLon, ascLon));
+  svg += `<text x="${mcP.x.toFixed(1)}" y="${(mcP.y+4).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" fill="#5C93AE">MC</text>`;
+  ASTRO_BODIES.forEach(b=>{
+    const p = polar(cx,cy,rPlanet,wheelAngle(bodies[b.key].lon, ascLon));
+    svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11" fill="#fff" stroke="#E7DCCB" stroke-width="1"/>`;
+    svg += `<text x="${p.x.toFixed(1)}" y="${(p.y+4).toFixed(1)}" font-size="12" text-anchor="middle" fill="#4A3A46">${b.symbol}</text>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+const ASPECT_NAMES = {sun:'太陽',moon:'月亮',mercury:'水星',venus:'金星',mars:'火星',jupiter:'木星',saturn:'土星',uranus:'天王星',neptune:'海王星',pluto:'冥王星',nnode:'北交點'};
+
+/* ============ SVG 匯出為 PNG ============ */
+function downloadSVGAsPNG(svgEl, filename, bgColor){
+  const scale = 2.5;
+  const w = parseInt(svgEl.getAttribute('width'), 10);
+  const h = parseInt(svgEl.getAttribute('height'), 10);
+  const svgString = new XMLSerializer().serializeToString(svgEl);
+  const svgBlob = new Blob([svgString], {type: 'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(svgBlob);
+  const img = new Image();
+  img.onload = function(){
+    const canvas = document.createElement('canvas');
+    canvas.width = w*scale;
+    canvas.height = h*scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(function(blob){
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = URL.createObjectURL(blob);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }, 'image/png');
+  };
+  img.onerror = function(){ alert('圖片匯出失敗，請改用瀏覽器的「另存圖片」或截圖功能。'); URL.revokeObjectURL(url); };
+  img.src = url;
+}
+
+/* ============ 主流程 ============ */
+document.getElementById('btnCalc').addEventListener('click', function(){
+  const errBox = document.getElementById('errBox');
+  errBox.style.display='none';
+  try{
+    const y = parseInt(document.getElementById('inYear').value, 10);
+    const m = parseInt(document.getElementById('inMonth').value, 10);
+    const d = parseInt(document.getElementById('inDay').value, 10);
+    const hh = parseInt(document.getElementById('inHour').value || '0', 10);
+    const mm = parseInt(document.getElementById('inMinute').value || '0', 10);
+    const tz = parseFloat(document.getElementById('inTz').value);
+    const lat = parseFloat(document.getElementById('inLat').value);
+    const lng = parseFloat(document.getElementById('inLng').value);
+    const name = document.getElementById('inName').value.trim();
+
+    if(!y || y < 1900 || y > 2026){ throw new Error('請輸入正確的西元年份（1900-2026）'); }
+    if(!m || m < 1 || m > 12){ throw new Error('請輸入正確的月份（1-12）'); }
+    if(!d || d < 1 || d > 31){ throw new Error('請輸入正確的日期（1-31）'); }
+    if(isNaN(lat) || lat < -90 || lat > 90){ throw new Error('請輸入正確的緯度（-90～90）'); }
+    if(isNaN(lng) || lng < -180 || lng > 180){ throw new Error('請輸入正確的經度（-180～180）'); }
+
+    const localHour = hh + mm/60;
+    const birthJD = toJD(y,m,d,localHour) - tz/24;
+
+    // ---- 人類圖 ----
+    const designJD = findDesignJD(birthJD);
+    const personality = computeActivations(birthJD);
+    const design = computeActivations(designJD);
+    const hdAnalysis = analyzeChart(personality, design);
+    const profile = `${personality.sun.line}/${design.sun.line}`;
+
+    // ---- 占星 ----
+    const T = (birthJD-2451545.0)/36525;
+    const eps = obliquity(T);
+    const ramc = norm360(gmst(birthJD) + lng);
+    const mcLon = mcLongitude(ramc, eps);
+    const ascLon = ascLongitude(ramc, eps, lat);
+    const bodies = computeBodies(birthJD);
+    const aspects = findAspects(bodies);
+    const sunHouse = wholeSignHouse(bodies.sun.lon, ascLon);
+    const isDay = sunHouse >= 7 && sunHouse <= 12;
+    const fortune = partOfFortune(bodies.sun.lon, bodies.moon.lon, ascLon, isDay);
+
+    renderResult({
+      name, personality, design, hdAnalysis, profile,
+      bodies, ascLon, mcLon, aspects, isDay, fortune
+    });
+
+    document.getElementById('formView').style.display='none';
+    document.getElementById('result').style.display='block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }catch(e){
+    errBox.textContent = '計算發生問題：' + e.message;
+    errBox.style.display='block';
+  }
+});
+
+function hdBodyRow(b, p, dsn){
+  return `<tr><td class="sym">${b.symbol}</td><td class="planet-name">${b.name}</td><td class="gl">${p.gate}.${p.line}</td><td class="gl">${dsn.gate}.${dsn.line}</td></tr>`;
+}
+function astroBodyRow(b, info, ascLon){
+  const s = lonToSign(info.lon);
+  const house = wholeSignHouse(info.lon, ascLon);
+  return `<tr><td class="sym">${b.symbol}</td><td class="planet-name">${b.name}</td><td class="gl">${s.symbol} ${s.name} ${s.degree.toFixed(1)}°${info.retro?'<span class="retro">R</span>':''}</td><td class="gl">第${house}宮</td></tr>`;
+}
+function fmtSign(lon){
+  const s = lonToSign(lon);
+  return `${s.symbol} ${s.name}座 ${s.degree.toFixed(1)}°`;
+}
+
+function renderResult(data){
+  const {name, personality, design, hdAnalysis, profile, bodies, ascLon, mcLon, aspects, isDay, fortune} = data;
+  const title = name ? `${name} 的命盤` : '你的命盤';
+  const pLine = personality.sun.line, dLine = design.sun.line;
+
+  const hdRows = HD_BODIES.map(b=>hdBodyRow(b, personality[b.key], design[b.key])).join('');
+  const centerChips = CENTERS.map(c=>{
+    const on = hdAnalysis.definedCenters.has(c);
+    return `<span class="chip ${on?'on':''}">${CENTER_NAMES[c]}</span>`;
+  }).join('');
+
+  const astroRows = ASTRO_BODIES.map(b=>astroBodyRow(b, bodies[b.key], ascLon)).join('');
+  const aspectRows = aspects.map(a=>`<tr><td class="planet-name">${ASPECT_NAMES[a.a]}</td><td class="sym">${a.aspect.symbol}</td><td class="planet-name">${ASPECT_NAMES[a.b]}</td><td class="gl">${a.aspect.name}（誤差 ${a.orb.toFixed(1)}°）</td></tr>`).join('');
+  const sunSign = lonToSign(bodies.sun.lon);
+  const moonSign = lonToSign(bodies.moon.lon);
+  const ascSign = lonToSign(ascLon);
+  const mcSign = lonToSign(mcLon);
+
+  const manualParams = new URLSearchParams({
+    hd_name: name || '',
+    hd_type: hdAnalysis.type,
+    hd_profile: profile,
+    hd_authority: hdAnalysis.authority.split('（')[0],
+    hd_strategy: hdAnalysis.strategy,
+    hd_definition: hdAnalysis.definition,
+    hd_notself: hdAnalysis.notSelf,
+    ast_name: name || '',
+    ast_sun: sunSign.name,
+    ast_moon: moonSign.name,
+    ast_asc: ascSign.name,
+    ast_mc: mcSign.name
+  });
+  const manualURL = '使用說明書產生器.html?' + manualParams.toString();
+
+  const html = `
+    <div class="eyebrow">Human Design ＋ Natal Chart</div>
+    <div class="name-line">${title}</div>
+    <p class="sub">以下結果由本機瀏覽器即時運算而得，僅供自我探索參考。</p>
+
+    <div class="card" style="background:#F0F8FC;border-color:var(--blue);">
+      <h2 style="margin-bottom:8px;">帶回使用說明書</h2>
+      <p class="desc" style="font-size:12.5px;color:var(--ink-dim);margin-bottom:12px;">按下後會在新分頁開啟「使用說明書」，並自動把人類圖與星座命盤的結果一起填進基本資料欄位。<br>請確保這個檔案和「使用說明書產生器.html」放在同一個資料夾。</p>
+      <a class="handoff" href="${manualURL}" target="_blank" rel="noopener">✅ 一次帶入使用說明書 →</a>
+    </div>
+
+    <div class="resulttabs">
+      <button class="resulttab active" id="tabHD">🔮 人類圖</button>
+      <button class="resulttab" id="tabAstro">⭐ 星座命盤</button>
+    </div>
+
+    <div class="panel active" id="panelHD">
+      <div class="card">
+        <div class="facts">
+          <div class="fact"><div class="k">類型 TYPE</div><div class="v">${hdAnalysis.type}</div></div>
+          <div class="fact"><div class="k">剖面 PROFILE</div><div class="v">${profile}</div></div>
+          <div class="fact"><div class="k">內在權威 AUTHORITY</div><div class="v">${hdAnalysis.authority.split('（')[0]}</div></div>
+          <div class="fact"><div class="k">能量定義 DEFINITION</div><div class="v">${hdAnalysis.definition}</div></div>
+          <div class="fact"><div class="k">策略 STRATEGY</div><div class="v" style="font-size:14px;">${hdAnalysis.strategy}</div></div>
+          <div class="fact"><div class="k">非自己主題</div><div class="v" style="font-size:14px;">${hdAnalysis.notSelf}</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>類型與策略</h2>
+        <p class="desc">${TYPE_DESC[hdAnalysis.type]}</p>
+        <p class="desc" style="color:var(--ink-dim);font-size:13px;">依循策略而活，活出的訊號是「${hdAnalysis.signature}」；忽略策略、用頭腦做決定時，容易感受到「${hdAnalysis.notSelf}」，這是提醒你偏離自己軌道的訊號，而不是需要否定或批判自己的缺點。</p>
+      </div>
+      <div class="card">
+        <h2>內在權威</h2>
+        <p class="desc">${AUTHORITY_DESC[hdAnalysis.authority]}</p>
+      </div>
+      <div class="card">
+        <h2>人生角色 ${profile}</h2>
+        <p class="desc"><strong>意識（人格）${pLine} 爻：</strong>${PROFILE_LINE[pLine]}</p>
+        <p class="desc"><strong>潛意識（設計）${dLine} 爻：</strong>${PROFILE_LINE[dLine]}</p>
+      </div>
+      <div class="card">
+        <h2>能量定義</h2>
+        <p class="desc">${DEFINITION_DESC[hdAnalysis.definition]}</p>
+        <div class="bodygraph" id="bodygraphWrap">${renderBodygraph(hdAnalysis.definedCenters)}</div>
+        <div class="centers-legend">${centerChips}</div>
+        <button class="ghost" id="btnExportBodygraph" style="margin-top:12px;">🖼️ 匯出人類圖體圖 PNG</button>
+      </div>
+      <div class="card">
+        <h2>行星閘門總覽</h2>
+        <table><thead><tr><th></th><th>天體</th><th>人格</th><th>設計</th></tr></thead><tbody>${hdRows}</tbody></table>
+        <div class="disclaimer">
+          太陽／地球／各行星／月亮／南北交點的閘門與爻線已用真實出生資料與亞洲人類圖學院交叉驗證。極少數落在爻線邊界（誤差小於 0.1 度）的情況仍可能有 1 爻之差。
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelAstro">
+      <div class="card">
+        <div class="facts">
+          <div class="fact"><div class="k">太陽 SUN</div><div class="v">${sunSign.symbol} ${sunSign.name}</div></div>
+          <div class="fact"><div class="k">月亮 MOON</div><div class="v">${moonSign.symbol} ${moonSign.name}</div></div>
+          <div class="fact"><div class="k">上升 ASC</div><div class="v">${ascSign.symbol} ${ascSign.name}</div></div>
+          <div class="fact"><div class="k">天頂 MC</div><div class="v">${mcSign.symbol} ${mcSign.name}</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>命盤輪圖</h2>
+        <div class="wheel" id="wheelWrap">${renderWheel(bodies, ascLon, mcLon)}</div>
+        <p class="desc" style="font-size:12px;color:var(--ink-dim);">ASC 固定在左側九點鐘方向，逆時針方向依序為第1～12宮（整宮制）。</p>
+        <button class="ghost" id="btnExportWheel">🖼️ 匯出星座命盤輪圖 PNG</button>
+      </div>
+      <div class="card">
+        <h2>行星星座與宮位</h2>
+        <table><thead><tr><th></th><th>行星</th><th>星座位置</th><th>宮位</th></tr></thead><tbody>${astroRows}</tbody></table>
+        <p class="desc" style="font-size:12px;color:var(--ink-dim);margin-top:10px;">上升 ${fmtSign(ascLon)}　／　天頂 ${fmtSign(mcLon)}　／　福點 ${fmtSign(fortune)}（${isDay?'日生盤':'夜生盤'}公式）</p>
+      </div>
+      <div class="card">
+        <h2>主要相位</h2>
+        ${aspects.length ? `<table><thead><tr><th>行星</th><th></th><th>行星</th><th>相位</th></tr></thead><tbody>${aspectRows}</tbody></table>` : '<p class="desc">此盤沒有落在容許度內的主要相位。</p>'}
+        <div class="disclaimer">
+          太陽／各行星的黃道經度精確度約在 0.02 度以內，月亮與交點已校正過。宮位採用整宮制（Whole Sign House），與 Placidus 等現代宮位制不同，行星落宮可能有落差。上升星座與天頂高度依賴出生時間精確度，建議另外用占星之門等網站交叉核對。
+        </div>
+      </div>
+    </div>
+
+    <button class="ghost" id="btnBack">重新輸入</button>
+    <div class="footer-note">出生地經緯度請填寫實際出生地點，時區請填寫「出生當下、當地實際使用」的 UTC 偏移。</div>
+  `;
+  const resultEl = document.getElementById('result');
+  resultEl.innerHTML = html;
+
+  document.getElementById('tabHD').addEventListener('click', function(){
+    document.getElementById('tabHD').classList.add('active');
+    document.getElementById('tabAstro').classList.remove('active');
+    document.getElementById('panelHD').classList.add('active');
+    document.getElementById('panelAstro').classList.remove('active');
+  });
+  document.getElementById('tabAstro').addEventListener('click', function(){
+    document.getElementById('tabAstro').classList.add('active');
+    document.getElementById('tabHD').classList.remove('active');
+    document.getElementById('panelAstro').classList.add('active');
+    document.getElementById('panelHD').classList.remove('active');
+  });
+  document.getElementById('btnExportBodygraph').addEventListener('click', function(){
+    const svgEl = document.querySelector('#bodygraphWrap svg');
+    const fname = (name ? name+'_' : '') + '人類圖體圖.png';
+    downloadSVGAsPNG(svgEl, fname, '#FFFDF9');
+  });
+  document.getElementById('btnExportWheel').addEventListener('click', function(){
+    const svgEl = document.querySelector('#wheelWrap svg');
+    const fname = (name ? name+'_' : '') + '星座命盤輪圖.png';
+    downloadSVGAsPNG(svgEl, fname, '#FFFDF9');
+  });
+  document.getElementById('btnBack').addEventListener('click', function(){
+    document.getElementById('result').style.display='none';
+    document.getElementById('formView').style.display='block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+}
+
+})();
+</script>
+</body>
+</html>

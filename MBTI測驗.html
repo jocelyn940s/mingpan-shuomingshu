@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI 性格測驗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F4EFE6; --paper:#FFFDF9;
+    --pink:#F3AFC0; --pink-deep:#E8899F;
+    --blue:#BBD9EA; --blue-deep:#5C93AE;
+    --lav:#C9B6D8; --lav-deep:#9678AF;
+    --gold:#F3D579; --gold-deep:#C9A227;
+    --ink:#4A3A46; --ink-dim:#7A6673; --line:#E7DCCB;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--cream);color:var(--ink);font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh;padding:0 0 64px;}
+  .wrap{max-width:560px;margin:0 auto;padding:22px 16px 0;}
+  .eyebrow{letter-spacing:0.28em;font-size:11px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:8px;font-weight:700;}
+  h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900;color:var(--ink);}
+  .sub{color:var(--ink-dim);font-size:13.5px;line-height:1.75;margin:0 0 20px;}
+  .card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 10px 26px rgba(74,58,70,0.06);}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-dim);margin:14px 0 6px;}
+  label:first-child{margin-top:0;}
+  input,select{width:100%;background:#fff;border:1px solid #ddd;border-radius:10px;padding:11px 12px;color:var(--ink);font-size:16px;font-family:inherit;}
+  input:focus,select:focus{outline:none;border-color:var(--gold-deep);}
+  .hint{font-size:12px;color:var(--ink-dim);margin-top:8px;line-height:1.6;}
+  button.primary{width:100%;margin-top:22px;background:linear-gradient(135deg,var(--gold),var(--pink));color:var(--ink);border:none;border-radius:999px;padding:15px;font-size:15.5px;font-weight:900;letter-spacing:0.03em;font-family:inherit;cursor:pointer;box-shadow:0 8px 20px rgba(232,137,159,0.35);}
+  button.primary:disabled{opacity:.5;cursor:default;}
+  button.primary:active{transform:translateY(1px);}
+  button.ghost{width:100%;margin-top:10px;background:#fff;color:var(--ink-dim);border:1px solid #ddd;border-radius:999px;padding:12px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;}
+  a.handoff{width:100%;margin-top:6px;background:linear-gradient(135deg,var(--blue-deep),#4A7A94);color:#fff;border:none;border-radius:999px;padding:15px;font-size:15px;font-weight:900;letter-spacing:0.03em;font-family:inherit;cursor:pointer;box-shadow:0 8px 20px rgba(92,147,174,0.35);text-decoration:none;display:block;text-align:center;}
+  .modeSwitch{display:flex;gap:8px;margin-bottom:18px;}
+  .modeBtn{flex:1;padding:12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink-dim);font-weight:900;font-size:13.5px;font-family:inherit;cursor:pointer;text-align:center;}
+  .modeBtn.active{background:linear-gradient(135deg,var(--gold),var(--pink));color:var(--ink);border-color:transparent;}
+  .modePanel{display:none;}
+  .modePanel.active{display:block;}
+  .qcard{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;}
+  .qnum{font-size:11px;color:var(--ink-dim);font-weight:700;margin-bottom:8px;}
+  .opt{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:12px;border:1.5px solid #eee;margin-bottom:8px;cursor:pointer;font-size:13.5px;line-height:1.6;}
+  .opt:last-child{margin-bottom:0;}
+  .opt.selected{border-color:var(--pink-deep);background:#FFF2F5;}
+  .opt input{width:auto;margin:2px 0 0;flex:0 0 auto;}
+  .progress{height:6px;background:#eee;border-radius:999px;overflow:hidden;margin-bottom:16px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--pink));width:0%;transition:width .2s;}
+  .uploadPreview{margin-top:10px;border:1.5px dashed var(--line);border-radius:12px;padding:10px;text-align:center;}
+  .uploadPreview img{max-width:100%;border-radius:8px;}
+  .uploadPreview iframe{width:100%;height:360px;border:none;border-radius:8px;}
+  .dichRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+  .dichBtn{padding:12px;border-radius:12px;border:1.5px solid #ddd;background:#fff;color:var(--ink-dim);font-weight:900;font-family:inherit;cursor:pointer;text-align:center;font-size:14px;}
+  .dichBtn.selected{border-color:var(--pink-deep);color:var(--pink-deep);background:#FFF2F5;}
+  #result{display:none;}
+  .name-line{font-size:22px;font-weight:900;margin-bottom:2px;color:var(--ink);}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+  .fact{background:#FBF7EE;border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
+  .fact .k{font-size:10.5px;color:var(--ink-dim);letter-spacing:0.06em;margin-bottom:4px;font-weight:700;}
+  .fact .v{font-size:16px;font-weight:900;color:var(--pink-deep);}
+  .bigtype{font-size:44px;font-weight:900;text-align:center;letter-spacing:0.1em;color:var(--pink-deep);margin:6px 0 2px;}
+  .bar{height:10px;background:#eee;border-radius:999px;overflow:hidden;margin:6px 0 2px;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--pink-deep));}
+  .barlabel{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-dim);font-weight:700;margin-bottom:14px;}
+  h2{font-size:16.5px;margin:0 0 12px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px;}
+  h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pink-deep);display:inline-block;}
+  p.desc{font-size:13.5px;line-height:1.85;color:var(--ink);margin:0 0 10px;}
+  .disclaimer{font-size:11.5px;color:var(--ink-dim);line-height:1.8;border-top:1px dashed var(--line);margin-top:18px;padding-top:14px;}
+  .footer-note{text-align:center;color:var(--ink-dim);font-size:11.5px;margin-top:24px;}
+  .err{color:#D96A5C;font-size:13px;margin-top:10px;display:none;}
+  .stepbar{display:flex;gap:6px;align-items:center;margin-bottom:16px;font-size:11.5px;color:var(--ink-dim);font-weight:700;flex-wrap:wrap;}
+  .stepbar .dot{width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-dim);}
+  .stepbar .dot.active{background:var(--pink-deep);border-color:var(--pink-deep);color:#fff;}
+  .stepbar .arrow{color:#ccc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="stepbar">
+    <span class="dot active">1</span><span>打開說明書</span>
+    <span class="arrow">→</span>
+    <span class="dot active">2</span><span>測 MBTI（這裡）</span>
+    <span class="arrow">→</span>
+    <span class="dot">3</span><span>帶回說明書</span>
+  </div>
+
+  <div id="formView">
+    <div class="eyebrow">MBTI · 性格測驗</div>
+    <h1>MBTI 性格測驗</h1>
+    <p class="sub">這是一份原創的簡易 24 題測驗（非官方 16Personalities 或 MBTI® 題庫），用來初步估算你在四個維度上的傾向。如果你已經做過正式測驗，也可以直接輸入結果，或上傳截圖／PDF 對照著填。測完可以直接把結果帶回使用說明書。</p>
+
+    <div class="modeSwitch">
+      <button class="modeBtn active" id="modeQuizBtn">📝 做簡易測驗</button>
+      <button class="modeBtn" id="modeManualBtn">✍️ 我已經知道結果</button>
+    </div>
+
+    <div class="modePanel active" id="modeQuiz">
+      <div class="card">
+        <label>你的名字（選填，會一併帶回說明書）</label>
+        <input type="text" id="inNameQuiz" placeholder="例如：小雅">
+      </div>
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+      <div id="questionsBox"></div>
+      <div class="err" id="errBoxQuiz"></div>
+      <button class="primary" id="btnSubmitQuiz">產生我的 MBTI 結果</button>
+    </div>
+
+    <div class="modePanel" id="modeManual">
+      <div class="card">
+        <label>你的名字（選填，會一併帶回說明書）</label>
+        <input type="text" id="inNameManual" placeholder="例如：小雅">
+
+        <label>選擇你的四個維度</label>
+        <div class="dichRow" data-dim="EI">
+          <button type="button" class="dichBtn" data-val="E">E 外向</button>
+          <button type="button" class="dichBtn" data-val="I">I 內向</button>
+        </div>
+        <div class="dichRow" data-dim="SN">
+          <button type="button" class="dichBtn" data-val="S">S 實感</button>
+          <button type="button" class="dichBtn" data-val="N">N 直覺</button>
+        </div>
+        <div class="dichRow" data-dim="TF">
+          <button type="button" class="dichBtn" data-val="T">T 思考</button>
+          <button type="button" class="dichBtn" data-val="F">F 情感</button>
+        </div>
+        <div class="dichRow" data-dim="JP">
+          <button type="button" class="dichBtn" data-val="J">J 判斷</button>
+          <button type="button" class="dichBtn" data-val="P">P 感知</button>
+        </div>
+
+        <label>上傳你原本的測驗結果（圖片或 PDF，選填）</label>
+        <input type="file" id="fileUpload" accept="image/*,application/pdf">
+        <div class="uploadPreview" id="uploadPreview" style="display:none;"></div>
+        <div class="hint">⚠️ 這個頁面是純前端網頁，沒有連接 AI，無法自動「讀懂」你上傳的圖片或 PDF 內容 —— 上傳只是方便你自己對照著填上面的四個維度。如果想要更快，直接把截圖傳到跟 Claude 的對話裡，我可以幫你讀出結果，甚至直接把整理好的連結給你。</div>
+
+        <div class="err" id="errBoxManual"></div>
+        <button class="primary" id="btnSubmitManual">確認並產生結果</button>
+      </div>
+    </div>
+
+    <div class="footer-note">計算完全在你的裝置本機端進行，資料不會被送出或儲存。</div>
+  </div>
+
+  <div id="result"></div>
+
+</div>
+
+<script>
+(function(){
+
+/* ============ 原創題庫（24題，每維度6題，非官方題庫） ============ */
+const QUESTIONS = [
+  {dim:'EI', a:'我通常從與人互動中獲得能量', b:'我通常需要獨處時間才能恢復精力'},
+  {dim:'EI', a:'面對新環境，我傾向主動認識新朋友', b:'面對新環境，我傾向先觀察再行動'},
+  {dim:'EI', a:'我喜歡邊討論邊思考', b:'我喜歡想清楚後再開口'},
+  {dim:'EI', a:'團體活動讓我感到興奮', b:'團體活動讓我感到有些疲憊'},
+  {dim:'EI', a:'我常常是主動發起對話的人', b:'我比較常等別人來找我聊'},
+  {dim:'EI', a:'假日我偏好安排出去聚會', b:'假日我偏好待在家放鬆'},
+  {dim:'SN', a:'我重視具體、可驗證的事實', b:'我重視抽象的可能性與概念'},
+  {dim:'SN', a:'我做事習慣按部就班、依照經驗', b:'我做事喜歡嘗試新方法、憑直覺'},
+  {dim:'SN', a:'我比較在意「現在實際發生的事」', b:'我比較在意「未來可能發生的事」'},
+  {dim:'SN', a:'說明事情時我喜歡給具體例子', b:'說明事情時我喜歡談整體概念'},
+  {dim:'SN', a:'我信任親身驗證過的經驗', b:'我信任靈感與直覺'},
+  {dim:'SN', a:'我專注細節，確保每一步都對', b:'我專注大方向，細節之後再處理'},
+  {dim:'TF', a:'做決定時我優先考慮邏輯是否合理', b:'做決定時我優先考慮對相關的人有什麼影響'},
+  {dim:'TF', a:'我認為誠實比委婉更重要', b:'我認為顧及對方感受比直說更重要'},
+  {dim:'TF', a:'分析問題時我會先抽離情緒', b:'分析問題時我會先感受氛圍'},
+  {dim:'TF', a:'我傾向給出客觀的建議', b:'我傾向給出貼心的支持'},
+  {dim:'TF', a:'衝突發生時我專注釐清誰對誰錯', b:'衝突發生時我專注修復關係'},
+  {dim:'TF', a:'身邊的人常說我很理性', b:'身邊的人常說我很溫暖'},
+  {dim:'JP', a:'我喜歡事先規劃好行程', b:'我喜歡保持彈性、隨機應變'},
+  {dim:'JP', a:'待辦事項沒完成會讓我不安', b:'待辦事項沒完成我還好，之後再說'},
+  {dim:'JP', a:'我喜歡在期限前就提早完成工作', b:'我常常在期限前才衝刺完成'},
+  {dim:'JP', a:'做決定後我很少反悔或更改', b:'我常常保留改變決定的空間'},
+  {dim:'JP', a:'我喜歡明確的規則與流程', b:'我喜歡開放式、可以自由發揮的空間'},
+  {dim:'JP', a:'旅行前我會排好詳細行程', b:'旅行時我喜歡邊走邊決定'}
+];
+const DIM_LABEL = {
+  EI:{left:'E', right:'I', leftName:'外向 Extraversion', rightName:'內向 Introversion'},
+  SN:{left:'S', right:'N', leftName:'實感 Sensing', rightName:'直覺 iNtuition'},
+  TF:{left:'T', right:'F', leftName:'思考 Thinking', rightName:'情感 Feeling'},
+  JP:{left:'J', right:'P', leftName:'判斷 Judging', rightName:'感知 Perceiving'}
+};
+
+/* ============ 渲染題目 ============ */
+const answers = {};
+const qBox = document.getElementById('questionsBox');
+QUESTIONS.forEach((q,i)=>{
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.innerHTML = `
+    <div class="qnum">第 ${i+1} / ${QUESTIONS.length} 題</div>
+    <label class="opt" data-q="${i}" data-side="a">
+      <input type="radio" name="q${i}" value="a">
+      <span>${q.a}</span>
+    </label>
+    <label class="opt" data-q="${i}" data-side="b">
+      <input type="radio" name="q${i}" value="b">
+      <span>${q.b}</span>
+    </label>
+  `;
+  qBox.appendChild(card);
+});
+qBox.addEventListener('change', function(e){
+  if(e.target.type !== 'radio') return;
+  const qi = e.target.name.replace('q','');
+  answers[qi] = e.target.value;
+  document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(el=>{
+    el.classList.toggle('selected', el.dataset.side === e.target.value);
+  });
+  const answered = Object.keys(answers).length;
+  document.getElementById('progressFill').style.width = (answered/QUESTIONS.length*100)+'%';
+});
+
+/* ============ 模式切換 ============ */
+document.getElementById('modeQuizBtn').addEventListener('click', function(){
+  this.classList.add('active');
+  document.getElementById('modeManualBtn').classList.remove('active');
+  document.getElementById('modeQuiz').classList.add('active');
+  document.getElementById('modeManual').classList.remove('active');
+});
+document.getElementById('modeManualBtn').addEventListener('click', function(){
+  this.classList.add('active');
+  document.getElementById('modeQuizBtn').classList.remove('active');
+  document.getElementById('modeManual').classList.add('active');
+  document.getElementById('modeQuiz').classList.remove('active');
+});
+
+/* ============ 手動輸入的四維度切換鈕 ============ */
+const manualDims = {};
+document.querySelectorAll('.dichBtn').forEach(btn=>{
+  btn.addEventListener('click', function(){
+    const row = this.closest('.dichRow');
+    const dim = row.dataset.dim;
+    row.querySelectorAll('.dichBtn').forEach(b=>b.classList.remove('selected'));
+    this.classList.add('selected');
+    manualDims[dim] = this.dataset.val;
+  });
+});
+
+/* ============ 檔案上傳預覽（純預覽，不做內容辨識） ============ */
+document.getElementById('fileUpload').addEventListener('change', function(e){
+  const file = e.target.files && e.target.files[0];
+  const box = document.getElementById('uploadPreview');
+  if(!file){ box.style.display='none'; box.innerHTML=''; return; }
+  box.style.display='block';
+  if(file.type.startsWith('image/')){
+    const reader = new FileReader();
+    reader.onload = function(ev){ box.innerHTML = `<img src="${ev.target.result}" alt="上傳的測驗截圖">`; };
+    reader.readAsDataURL(file);
+  } else if(file.type === 'application/pdf'){
+    const url = URL.createObjectURL(file);
+    box.innerHTML = `<iframe src="${url}"></iframe>`;
+  } else {
+    box.innerHTML = `<p style="font-size:12px;color:var(--ink-dim);">已選擇檔案：${file.name}（此格式無法預覽，但不影響你對照填寫）</p>`;
+  }
+});
+
+/* ============ 計分 ============ */
+function scoreQuiz(){
+  const counts = {EI:{left:0,right:0}, SN:{left:0,right:0}, TF:{left:0,right:0}, JP:{left:0,right:0}};
+  QUESTIONS.forEach((q,i)=>{
+    const ans = answers[i];
+    if(!ans) return;
+    if(ans === 'a') counts[q.dim].left++;
+    else counts[q.dim].right++;
+  });
+  const result = {};
+  Object.keys(counts).forEach(dim=>{
+    const {left,right} = counts[dim];
+    const total = left+right;
+    const label = DIM_LABEL[dim];
+    const letter = left >= right ? label.left : label.right;
+    const pct = total>0 ? Math.round(Math.max(left,right)/total*100) : 50;
+    result[dim] = {letter, pct, left, right, total};
+  });
+  return result;
+}
+
+document.getElementById('btnSubmitQuiz').addEventListener('click', function(){
+  const errBox = document.getElementById('errBoxQuiz');
+  errBox.style.display='none';
+  const answeredCount = Object.keys(answers).length;
+  if(answeredCount < QUESTIONS.length){
+    errBox.textContent = `還有 ${QUESTIONS.length - answeredCount} 題尚未作答，請完成所有題目。`;
+    errBox.style.display='block';
+    return;
+  }
+  const name = document.getElementById('inNameQuiz').value.trim();
+  const result = scoreQuiz();
+  renderResult(name, result);
+});
+
+document.getElementById('btnSubmitManual').addEventListener('click', function(){
+  const errBox = document.getElementById('errBoxManual');
+  errBox.style.display='none';
+  if(!manualDims.EI || !manualDims.SN || !manualDims.TF || !manualDims.JP){
+    errBox.textContent = '請完整選擇四個維度的結果。';
+    errBox.style.display='block';
+    return;
+  }
+  const name = document.getElementById('inNameManual').value.trim();
+  const result = {
+    EI:{letter:manualDims.EI, pct:null},
+    SN:{letter:manualDims.SN, pct:null},
+    TF:{letter:manualDims.TF, pct:null},
+    JP:{letter:manualDims.JP, pct:null}
+  };
+  renderResult(name, result);
+});
+
+/* ============ 16型簡介 ============ */
+const TYPE_DESC = {
+  ISTJ:'務實可靠、重視規則與責任，習慣按部就班把事情做到位。',
+  ISFJ:'溫暖細心、默默守護身邊的人，重視和諧與具體的付出。',
+  INFJ:'理想主義又有洞察力，關注意義與他人的成長。',
+  INTJ:'獨立的策略家，喜歡長遠規劃、追求系統性的效率。',
+  ISTP:'冷靜的實作者，擅長拆解問題、動手解決當下的狀況。',
+  ISFP:'溫和且重視自由的藝術家性格，用行動表達自己的價值觀。',
+  INFP:'理想主義的調停者，重視內在價值觀與真誠的連結。',
+  INTP:'邏輯型的思考者，喜歡拆解概念、追求理論上的一致性。',
+  ESTP:'行動派的冒險家，反應快、擅長臨場應變。',
+  ESFP:'熱情的表演者，喜歡當下的樂趣與和大家一起同樂。',
+  ENFP:'充滿熱情的點子王，擅長激勵他人、喜歡探索可能性。',
+  ENTP:'思辨型的辯論家，喜歡挑戰既有想法、腦力激盪。',
+  ESTJ:'務實的管理者，重視效率、擅長組織與執行。',
+  ESFJ:'熱心的協調者，重視人際和諧、樂於照顧身邊的人。',
+  ENFJ:'鼓舞人心的領導者，擅長看見他人的潛力並給予支持。',
+  ENTJ:'果斷的指揮官，擅長制定策略並帶領團隊達成目標。'
+};
+
+function renderResult(name, result){
+  const type = result.EI.letter + result.SN.letter + result.TF.letter + result.JP.letter;
+  const title = name ? `${name} 的 MBTI 結果` : '你的 MBTI 結果';
+
+  const dims = ['EI','SN','TF','JP'];
+  const barsHTML = dims.map(dim=>{
+    const label = DIM_LABEL[dim];
+    const r = result[dim];
+    const pct = r.pct===null ? 50 : (r.letter===label.left ? r.pct : 100-r.pct);
+    return `
+      <div class="barlabel"><span>${label.leftName}</span><span>${label.rightName}</span></div>
+      <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <p class="desc" style="font-size:12px;color:var(--ink-dim);margin-top:2px;margin-bottom:16px;">傾向：<strong style="color:var(--pink-deep);">${r.letter}</strong>${r.pct!==null ? `（約 ${r.pct}%）` : '（手動輸入）'}</p>
+    `;
+  }).join('');
+
+  const manualParams = new URLSearchParams({
+    mbti_name: name || '',
+    mbti_type: type,
+    mbti_detail: dims.map(d=>`${result[d].letter}${result[d].pct!==null?result[d].pct:''}`).join(' ')
+  });
+  const manualURL = '使用說明書產生器.html?' + manualParams.toString();
+
+  const html = `
+    <div class="eyebrow">MBTI · 性格測驗</div>
+    <div class="name-line">${title}</div>
+    <p class="sub">以下結果由本機瀏覽器計算而得，是簡化版的自我評估參考，並非正式心理測驗，僅供自我探索使用。</p>
+
+    <div class="card" style="background:#F0F8FC;border-color:var(--blue);">
+      <h2 style="margin-bottom:8px;">帶回使用說明書</h2>
+      <p class="desc" style="font-size:12.5px;color:var(--ink-dim);margin-bottom:12px;">按下後會在新分頁開啟「使用說明書」，並自動把 MBTI 結果填進基本資料欄位。<br>請確保這個檔案和「使用說明書產生器.html」放在同一個資料夾。</p>
+      <a class="handoff" href="${manualURL}" target="_blank" rel="noopener">✅ 帶入使用說明書 →</a>
+    </div>
+
+    <div class="card">
+      <div class="bigtype">${type}</div>
+      <p class="desc" style="text-align:center;color:var(--ink-dim);font-size:13px;">${TYPE_DESC[type] || ''}</p>
+    </div>
+
+    <div class="card">
+      <h2>四個維度傾向</h2>
+      ${barsHTML}
+    </div>
+
+    <div class="card">
+      <div class="disclaimer">
+        這份測驗是原創的簡易 24 題版本（非官方 16Personalities 或 MBTI® 授權題庫），目的是快速估算傾向，準確度不如正式的官方測驗。如果你已經做過官方版本，建議以官方結果為準；也歡迎切換到「我已經知道結果」直接輸入正式測驗的結果。
+      </div>
+    </div>
+
+    <button class="ghost" id="btnBack">重新測驗</button>
+    <div class="footer-note">計算完全在你的裝置本機端進行，資料不會被送出或儲存。</div>
+  `;
+  const resultEl = document.getElementById('result');
+  resultEl.innerHTML = html;
+  document.getElementById('formView').style.display='none';
+  resultEl.style.display='block';
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  document.getElementById('btnBack').addEventListener('click', function(){
+    resultEl.style.display='none';
+    document.getElementById('formView').style.display='block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+}
+
+})();
+</script>
+</body>
+</html>
